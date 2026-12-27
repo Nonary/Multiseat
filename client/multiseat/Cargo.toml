@@ -1,0 +1,11 @@
+[package]
+name = "moonlight-multiseat"
+version = "7.0.0-dev.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+moonlight-launch-sdk = { path = "../launch-sdk" }
+
+[lints]
+workspace = true
