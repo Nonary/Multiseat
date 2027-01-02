@@ -1,9 +1,10 @@
 # Multiseat
 
-Multiseat lets a paired player choose between the console and a separate Windows desktop. This repository contains the Amaterasu host plugin and the Tsuki client plugin. Both are Rust libraries that a compatible host and client link into their builds.
+Multiseat lets a paired player choose between the console and a separate desktop. This workspace contains the Windows host and Tsuki client plugins. The pinned Streaming SDK provides the Linux host plugin and the shared session broker.
 
 | Component | Role |
 | --- | --- |
+| [Linux host](sdk/host-runtime/crates/linux-seat/) | Starts private KWin desktops, manages per-pairing Steam profiles and delivers MangoHud settings through the private Proton hook. |
 | [Windows host](crates/multiuser/) | Registers seat capabilities, starts a session worker, and routes controller input and feedback for each seat. |
 | [Tsuki client](client/multiseat/src/lib.rs) | Provides the launch choices and selects a launch or resume route from the paired host's advertised capabilities. |
 | [Launch SDK](client/launch-sdk/) | Defines the client module contract. The application and plugin must use the same copy of this crate. |
@@ -21,6 +22,23 @@ cargo test --locked --workspace
 ```
 
 For an existing checkout, run `git submodule update --init --recursive` first. The cross-platform tests exercise launch policy and host logic. The Windows backend is compiled on Windows.
+
+### Linux host
+
+Use the [Linux provider from the pinned SDK](sdk/host-runtime/crates/linux-seat/README.md) with its matching host runtime and [Proton hook](sdk/host-runtime/proton/vibeshine_limiter.py). The root workspace tests alone do not exercise this separate Cargo workspace. On Linux, with Python 3 and the provider’s native build dependencies installed, run:
+
+```sh
+./scripts/check-linux-seat.sh
+```
+
+This checks the provider, per-seat limiter delivery, paired worker recovery, scoped Quit and the Linux worker contract. It does not start Steam or modify a running host. Hardware-dependent tests are opt-in. To build the worker for packaging:
+
+```sh
+cargo build --locked --release --manifest-path sdk/host-runtime/Cargo.toml \
+    -p streaming-host-runtime --features multiuser --example linux_seat_worker
+```
+
+The worker alone does not update Amaterasu’s broker. Use the same SDK revision for both. The provider guide covers Steam connectivity, per-peer port groups and private application tests.
 
 ### Windows host
 
@@ -44,7 +62,7 @@ The optional managed display component has [separate build instructions and lice
 
 ## Integration
 
-* **Amaterasu** links `vibeshine-multiuser` and uses the [registration](crates/multiuser/src/registration.rs) and [worker callbacks](crates/multiuser/src/linked.rs). The host supplies the protected account store and authorizes launches.
+* **Windows hosts using this workspace** link `vibeshine-multiuser` and use the [registration](crates/multiuser/src/registration.rs) and [worker callbacks](crates/multiuser/src/linked.rs). The host supplies the protected account store and authorizes launches.
 * **Tsuki** links `moonlight-multiseat` and registers `moonlight_multiseat::MODULE` with its launch registry. The module ID is `core.multiseat` and its contract is `multiseat/1`.
 
 Building these libraries does not change an installed application. The Windows scripts require a compatible packaged host with the web console and display helpers alongside it. Check that the host supports simultaneous desktops before enabling independent sessions. A single-session RDP configuration can disconnect the console player.

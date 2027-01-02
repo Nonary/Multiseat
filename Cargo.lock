@@ -121,11 +121,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "streaming-host-network-reporting"
+version = "0.1.0"
+
+[[package]]
+name = "streaming-host-sdk"
+version = "0.7.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "streaming-host-services"
 version = "0.1.0"
 dependencies = [
- "vibeshine-network-reporting",
- "vibeshine-sdk",
+ "streaming-host-network-reporting",
+ "streaming-host-sdk",
 ]
 
 [[package]]
@@ -149,7 +161,7 @@ checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
 name = "vibeshine-gamepad-reports"
 version = "0.1.0"
 dependencies = [
- "vibeshine-sdk",
+ "streaming-host-sdk",
 ]
 
 [[package]]
@@ -157,23 +169,11 @@ name = "vibeshine-multiuser"
 version = "0.1.0"
 dependencies = [
  "getrandom",
+ "streaming-host-sdk",
  "streaming-host-services",
  "vibeshine-gamepad-reports",
- "vibeshine-sdk",
  "windows-sys",
  "zeroize",
-]
-
-[[package]]
-name = "vibeshine-network-reporting"
-version = "0.1.0"
-
-[[package]]
-name = "vibeshine-sdk"
-version = "0.7.0"
-dependencies = [
- "serde",
- "serde_json",
 ]
 
 [[package]]
